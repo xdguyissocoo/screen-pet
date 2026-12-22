@@ -2,6 +2,11 @@
 
 A small Android app that puts a cute interactive pet on your screen.
 
+## Download
+**[⬇ Download ScreenPet.apk](https://github.com/xdguyissocoo/screen-pet/releases/latest/download/ScreenPet.apk)**
+
+(Also available on the [Releases page](https://github.com/xdguyissocoo/screen-pet/releases/tag/v1.0.0).)
+
 ## Features
 - **Built-in pets**: Blob, Cat, Ghost, Bunny, Penguin (animated, with blinking/bobbing).
 - **Upload your own**: pick any image from your phone to use as your pet.
@@ -9,11 +14,6 @@ A small Android app that puts a cute interactive pet on your screen.
 - **Interactive**: tap the pet to make it hop and talk; drag it anywhere on screen.
 - **Customizable**: name, size, wander speed, toggle wandering and random messages.
 - **Overlay pet**: runs as a foreground service with a notification so you can stop it anytime.
-
-## Download
-Grab the ready-to-install APK:
-
-- [`ScreenPet.apk`](./ScreenPet.apk)
 
 ## Install
 1. Download `ScreenPet.apk` on your Android device.
