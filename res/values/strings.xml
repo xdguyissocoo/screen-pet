@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Pet</string>
+    <string name="draw_your_pet">Draw your pet</string>
+    <string name="start_pet">Start pet</string>
+    <string name="stop_pet">Stop pet</string>
+    <string name="choose_pet">Choose your pet</string>
+    <string name="builtin_pets">Built-in pets</string>
+    <string name="upload_photo">Upload image</string>
+    <string name="draw_pet">Draw your own</string>
+    <string name="pet_name">Pet name</string>
+    <string name="pet_size">Size</string>
+    <string name="pet_speed">Wander speed</string>
+    <string name="save">Save</string>
+    <string name="clear">Clear</string>
+    <string name="brush">Brush</string>
+    <string name="eraser">Eraser</string>
+    <string name="saved">Saved!</string>
+    <string name="overlay_permission_needed">Overlay permission is needed so the pet can appear on your screen.</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="pet_running">Your pet is on screen</string>
+    <string name="pet_channel">Screen pet</string>
+    <string name="pet_channel_desc">Keeps your screen pet running</string>
+    <string name="tap_to_open">Tap to open Screen Pet settings</string>
+    <string name="preview">Preview</string>
+    <string name="random_messages">Random messages</string>
+    <string name="wander">Wander around</string>
+    <string name="name_hint">e.g. Mochi</string>
+    <string name="pick_color">Color</string>
+    <string name="small">Small</string>
+    <string name="large">Large</string>
+    <string name="slow">Slow</string>
+    <string name="fast">Fast</string>
+    <string name="status_off">Pet is resting</string>
+    <string name="status_on">Pet is active on your screen</string>
+    <string name="customize">Customize</string>
+    <string name="your_pet">Your pet</string>
+    <string name="draw_hint">Draw your pet here. It will appear on your screen!</string>
+    <string name="undo">Undo</string>
+    <string name="bg_transparent">Transparent background</string>
+    <string name="choose_this">Use this pet</string>
+    <string name="selected">Selected</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFF7FBFF</color>
+    <color name="bg_dark">#FFEAF4FF</color>
+    <color name="primary">#FF5B8DEF</color>
+    <color name="primary_dark">#FF3E6FCA</color>
+    <color name="accent">#FFFFB86B</color>
+    <color name="text">#FF24324A</color>
+    <color name="text_muted">#FF6C7A8E</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="stroke">#FFDCE8F7</color>
+    <color name="danger">#FFE86B6B</color>
+    <color name="green">#FF5CCB8A</color>
+    <color name="canvas_bg">#FFFFFFFF</color>
+</resources>

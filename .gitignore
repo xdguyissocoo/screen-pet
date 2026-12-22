@@ -1,0 +1,5 @@
+/build/
+/keystore/
+/libs/
+*.idsig
+.DS_Store
