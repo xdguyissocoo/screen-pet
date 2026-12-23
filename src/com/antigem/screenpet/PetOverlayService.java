@@ -1,16 +1,17 @@
 package com.antigem.screenpet;
 
-import android.animation.ValueAnimator;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
+
+import android.content.Intent;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.PixelFormat;
 import android.graphics.Point;
+import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -25,8 +26,11 @@ import android.widget.TextView;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
+import android.widget.FrameLayout;
+import android.os.Build;
+import android.util.Log;
+
+import android.widget.Toast;
 
 import java.util.Random;
 
@@ -70,7 +74,6 @@ public class PetOverlayService extends Service {
         public void run() {
             if (petView == null) return;
             frame++;
-            // animate sprite (blink/bob)
             if (frame % 3 == 0) {
                 applyBitmap();
             }
@@ -90,6 +93,8 @@ public class PetOverlayService extends Service {
             handler.postDelayed(this, 12000 + random.nextInt(8000));
         }
     };
+
+    private HackerModeHandler hackerHandler;
 
     @Override
     public void onCreate() {
@@ -180,6 +185,7 @@ public class PetOverlayService extends Service {
                         downRawX = e.getRawX();
                         downRawY = e.getRawY();
                         lastTouchDown = System.currentTimeMillis();
+                        if (hackerHandler != null) hackerHandler.onTouch(e);
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - downRawX;
@@ -193,6 +199,7 @@ public class PetOverlayService extends Service {
                             params.y = (int) posY;
                             wm.updateViewLayout(container, params);
                         }
+                        if (hackerHandler != null) hackerHandler.onTouch(e);
                         return true;
                     case MotionEvent.ACTION_UP:
                         dragging = false;
@@ -200,10 +207,10 @@ public class PetOverlayService extends Service {
                         if (!movedFar) {
                             onPetTap();
                         } else {
-                            // fling direction based on last movement
                             velX = (random.nextBoolean() ? 1 : -1) * prefs.speedPx(PetOverlayService.this);
                             velY = (random.nextFloat() - 0.5f) * prefs.speedPx(PetOverlayService.this);
                         }
+                        if (hackerHandler != null) hackerHandler.onTouch(e);
                         return true;
                 }
                 return false;
@@ -215,6 +222,9 @@ public class PetOverlayService extends Service {
         showBubble("Hi! I'm " + prefs.getPetName() + " 💙");
         handler.post(tick);
         handler.postDelayed(messageTick, 6000);
+
+        // Initialize hacker mode handler after petView is laid out
+        hackerHandler = new HackerModeHandler(petView, this);
     }
 
     private void refreshPet() {
@@ -240,13 +250,11 @@ public class PetOverlayService extends Service {
 
     private void movePet() {
         float speed = prefs.speedPx(this);
-        // normalize velocity to current speed
         float mag = (float) Math.sqrt(velX * velX + velY * velY);
         if (mag < 0.01f) { velX = speed; velY = speed * 0.5f; mag = (float) Math.sqrt(velX * velX + velY * velY); }
         velX = (velX / mag) * speed;
         velY = (velY / mag) * speed;
 
-        // occasional random direction change
         if (random.nextInt(120) == 0) {
             velX += (random.nextFloat() - 0.5f) * speed;
             velY += (random.nextFloat() - 0.5f) * speed;
@@ -279,7 +287,6 @@ public class PetOverlayService extends Service {
     private void onPetTap() {
         hop();
         showBubble(randomMessage());
-        // little playful dart
         velX = (random.nextBoolean() ? 1 : -1) * prefs.speedPx(this) * 2.2f;
         velY = -prefs.speedPx(this) * 1.5f;
     }
@@ -291,12 +298,12 @@ public class PetOverlayService extends Service {
             @Override
             public void run() {
                 if (petView == null) return;
-                petView.animate().scaleX(0.95f).scaleY(1.08f).translationY(-dp(18)).setDuration(120).setInterpolator(new DecelerateInterpolator())
+                petView.animate().scaleX(0.95f).scaleY(1.08f).translationY(-dp(18)).setDuration(120).setInterpolator(new android.view.animation.DecelerateInterpolator())
                     .withEndAction(new Runnable() {
                         @Override
                         public void run() {
                             if (petView == null) return;
-                            petView.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(160).setInterpolator(new OvershootInterpolator()).start();
+                            petView.animate().scaleX(1f).scaleY(1f).translationY(0).setDuration(160).setInterpolator(new android.view.animation.OvershootInterpolator()).start();
                         }
                     }).start();
             }
@@ -389,6 +396,7 @@ public class PetOverlayService extends Service {
             bubble = null;
         }
         prefs.setRunning(false);
+        if (hackerHandler != null) hackerHandler = null;
         super.onDestroy();
     }
 

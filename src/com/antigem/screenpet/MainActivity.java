@@ -4,10 +4,13 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.TypedValue;
+import java.io.File;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -15,17 +18,12 @@ import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.view.Gravity;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
-import android.graphics.Color;
-import android.view.Gravity;
-import android.util.TypedValue;
-import android.widget.FrameLayout;
-
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
+import android.widget.Toast;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private static final int REQ_OVERLAY = 1001;
@@ -43,6 +41,7 @@ public class MainActivity extends Activity {
     private LinearLayout petChoices;
     private final String[] builtinTypes = new String[] {"builtin:blob", "builtin:cat", "builtin:ghost", "builtin:bunny", "builtin:penguin"};
     private final String[] builtinNames = new String[] {"Blob", "Cat", "Ghost", "Bunny", "Penguin"};
+    private HackerModeHandler hackerHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -132,11 +131,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // in case user came back from draw activity or settings
         refreshPreview();
         buildPetChoices();
         updateStatus();
-        // if they granted overlay after prompt and we were pending
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (hackerHandler != null) {
+            hackerHandler = null;
+        }
     }
 
     private void saveName() {
@@ -147,6 +152,11 @@ public class MainActivity extends Activity {
         notifyServiceRefresh();
     }
 
+    private void saveNameSilently() {
+        String n = nameInput.getText().toString().trim();
+        if (n.length() > 0) prefs.setPetName(n);
+    }
+
     private void buildPetChoices() {
         petChoices.removeAllViews();
         for (int i = 0; i < builtinTypes.length; i++) {
@@ -154,7 +164,6 @@ public class MainActivity extends Activity {
             final String label = builtinNames[i];
             petChoices.addView(makePetChoice(type, label, null));
         }
-        // custom if exists
         String custom = prefs.getCustomPath();
         if (custom != null && custom.length() > 0 && new File(custom).exists()) {
             Bitmap bmp = PetRenderer.loadCustom(custom, dp(96));
@@ -162,7 +171,25 @@ public class MainActivity extends Activity {
         }
     }
 
-    private View makePetChoice(final String type, String label, Bitmap customBmp) {
+    private void refreshPreview() {
+        saveNameSilently();
+        int size = dp(120);
+        Bitmap bmp = PetRenderer.render(this, prefs.getPetType(), prefs.getCustomPath(), size, 6);
+        previewImage.setImageBitmap(bmp);
+        previewName.setText(prefs.getPetName());
+    }
+
+    private void updateStatus() {
+        if (prefs.isRunning()) {
+            statusText.setText(R.string.status_on);
+            statusText.setTextColor(Color.parseColor("#2E9B6A"));
+        } else {
+            statusText.setText(R.string.status_off);
+            statusText.setTextColor(Color.parseColor("#6C7A8E"));
+        }
+    }
+
+    private LinearLayout makePetChoice(String type, String label, Bitmap bmp) {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.setGravity(Gravity.CENTER);
@@ -176,8 +203,8 @@ public class MainActivity extends Activity {
         wrap.setBackgroundResource(selected ? R.drawable.chip_selected : R.drawable.chip_bg);
 
         ImageView img = new ImageView(this);
-        Bitmap bmp = customBmp != null ? customBmp : PetRenderer.render(this, type, null, dp(72), 0);
-        img.setImageBitmap(bmp);
+        Bitmap b = bmp != null ? bmp : PetRenderer.render(this, type, null, dp(72), 0);
+        img.setImageBitmap(b);
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(64), dp(64));
         ilp.gravity = Gravity.CENTER;
         wrap.addView(img, ilp);
@@ -200,19 +227,6 @@ public class MainActivity extends Activity {
             }
         });
         return wrap;
-    }
-
-    private void refreshPreview() {
-        saveNameSilently();
-        int size = dp(120);
-        Bitmap bmp = PetRenderer.render(this, prefs.getPetType(), prefs.getCustomPath(), size, 6);
-        previewImage.setImageBitmap(bmp);
-        previewName.setText(prefs.getPetName());
-    }
-
-    private void saveNameSilently() {
-        String n = nameInput.getText().toString().trim();
-        if (n.length() > 0) prefs.setPetName(n);
     }
 
     private void startPet() {
@@ -255,16 +269,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void updateStatus() {
-        if (prefs.isRunning()) {
-            statusText.setText(R.string.status_on);
-            statusText.setTextColor(Color.parseColor("#2E9B6A"));
-        } else {
-            statusText.setText(R.string.status_off);
-            statusText.setTextColor(Color.parseColor("#6C7A8E"));
-        }
-    }
-
     private void pickImage() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -294,7 +298,6 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Could not read image", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                // crop/scale to square
                 int s = Math.min(bmp.getWidth(), bmp.getHeight());
                 int x = (bmp.getWidth() - s) / 2;
                 int y = (bmp.getHeight() - s) / 2;
@@ -322,6 +325,27 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Failed to import image", Toast.LENGTH_SHORT).show();
             }
         }
+    }
+
+    // ===== Hacker mode section =====
+    public void openHackerDialog() {
+        if (prefs.isRunning()) {
+            new HackerModeDialog(this, new HackerModeDialog.OnCommandSentListener() {
+                @Override public void onCommandSent(String command) {
+                    Toast.makeText(MainActivity.this, "Message: " + command, Toast.LENGTH_SHORT).show();
+                }
+            }).show();
+        } else {
+            Toast.makeText(this, "Start the pet first", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void triggerHackerModeDialog() {
+        openHackerDialog();
+    }
+
+    public void setHackerMode(boolean active) {
+        // UI update if needed
     }
 
     private int dp(int v) {
